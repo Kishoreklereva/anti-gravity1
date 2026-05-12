@@ -1,12 +1,13 @@
 package com.complisutra.incident.app.service.model;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import jakarta.persistence.Column;
 import lombok.Data;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Map;
 
 @Data
 @Schema(
@@ -14,41 +15,59 @@ import java.time.LocalDateTime;
         description = "Schema to hold Incident information"
 )
 public class IncidentDto implements Serializable {
+
     private Integer incidentID;
 
     private Integer organisationID;
     private Integer departmentID;
     private Integer branchID;
+
+    // ================= NAME FIELDS =================
+
+    private String organisationName;
+    private String departmentName;
+    private String branchName;
+    private String processName;
+    private String subProcessName;
+
+    // ================= CATEGORY =================
+
     private String category;
     private String subCategory;
 
+    // ================= PROCESS / RISK =================
+
     private Integer riskID;
-
     private Integer processID;
-
     private Integer subProcessID;
 
-    private String level1_basel_business_line;
+    // ================= BASEL =================
 
+    private String level1_basel_business_line;
     private String level2_basel_business_line;
 
-    private String level1EventCategory;
+    // ================= EVENT CATEGORY =================
 
+    private String level1EventCategory;
     private String level2EventCategory;
 
-    private  String descriptionOfTheIncident;
+    // ================= INCIDENT DETAILS =================
+
+    private String descriptionOfTheIncident;
 
     private LocalDateTime dateOfDetectionOfTheIncident;
 
     private String insuranceOtherRecoveries;
 
-    private  String actionTaken;
+    private String actionTaken;
 
-    private  String longTermAction;
+    private String longTermAction;
 
     private LocalDateTime dateOfReporting;
 
-    private String rootCauseOfEvent ;
+    private String rootCauseOfEvent;
+
+    // ================= LOSS DETAILS =================
 
     private BigDecimal actualLoss;
 
@@ -59,6 +78,8 @@ public class IncidentDto implements Serializable {
     private BigDecimal netActualLoss;
 
     private BigDecimal netActualLossWithInsurance;
+
+    // ================= USER / APPROVAL =================
 
     private String identifier;
 
@@ -73,16 +94,36 @@ public class IncidentDto implements Serializable {
     private String approverNotes;
 
     private String rejectorNotes;
+
+    // ================= WORKFLOW =================
+
     private String status;
 
-//    private boolean isActive;
+    private String currentRole;
+
+    private String workflowStage;
 
     private String incidentSerialNo;
 
-    @Column(nullable = false, updatable = false)
+    private boolean active;
+
+    // ================= AUDIT =================
+
     private LocalDateTime createdAt;
 
-    @Column(nullable = false, updatable = false)
     private String createdBy;
 
+    // ================= FILES / CHECKLIST =================
+
+    private List<String> evidenceUpload;
+
+    private List<String> remediationSuggestion;
+
+    private List<String> investigationChecklist;
+
+    // ================= TEXT FIELDS =================
+
+    private String similarPastIncidents;
+
+    private Map<String, Object> impactAssessment;
 }

@@ -10,6 +10,7 @@ public enum StatusType {
     RETIRE,
     CREATED,
     VALIDATED,
+    REVALIDATED,
     ACCEPTED,
     REMEDIATED,
     PUBLISHED,

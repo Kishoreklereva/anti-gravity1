@@ -6,11 +6,67 @@ import com.complisutra.incident.app.service.model.IncidentResponseDto;
 import com.complisutra.incident.app.service.model.IncidentStatusResponse;
 
 public interface IIncidentService {
-    IncidentResponseDto createIncident(IncidentDto incidentDto) throws ComplisutraException;
-    IncidentResponseDto updateIncident(IncidentDto incidentDto) throws ComplisutraException;
-    IncidentResponseDto findIncidentById(int incidentID) throws ComplisutraException ;
-    IncidentStatusResponse findAllIncident(Integer pageNo, Integer pageSize, String[] status,String incidentSerialNo,Integer organisationID,Integer departmentID,Integer branchID) throws ComplisutraException;
 
-    boolean inActiveIncident(int incidentID) throws ComplisutraException;
+    // ================= SAVE AS DRAFT =================
 
+    IncidentResponseDto saveAsDraft(IncidentDto incidentDto)
+            throws ComplisutraException;
+
+    // ================= CREATE INCIDENT =================
+
+    IncidentResponseDto createIncident(IncidentDto incidentDto)
+            throws ComplisutraException;
+
+    // ================= UPDATE INCIDENT =================
+
+    IncidentResponseDto updateIncident(IncidentDto incidentDto)
+            throws ComplisutraException;
+
+    // ================= UPDATE DRAFT =================
+
+    IncidentResponseDto updateDraft(IncidentDto incidentDto)
+            throws ComplisutraException;
+
+    // ================= SUBMIT DRAFT =================
+
+    IncidentResponseDto submitDraft(Integer incidentID)
+            throws ComplisutraException;
+
+    // ================= FETCH BY ID =================
+
+    IncidentResponseDto findIncidentById(Integer incidentID)
+            throws ComplisutraException;
+
+    // ================= FETCH ALL =================
+
+    IncidentStatusResponse findAllIncident(
+            Integer pageNo,
+            Integer pageSize,
+            String[] status,
+            String incidentSerialNo,
+            Integer organisationID,
+            Integer departmentID,
+            Integer branchID
+    ) throws ComplisutraException;
+
+    // ================= INACTIVE INCIDENT =================
+
+    boolean inActiveIncident(Integer incidentID)
+            throws ComplisutraException;
+
+    // ================= VALIDATOR WORKFLOW =================
+
+    IncidentResponseDto approveByValidator(Integer incidentID)
+            throws ComplisutraException;
+
+    IncidentResponseDto rejectByValidator(Integer incidentID)
+            throws ComplisutraException;
+
+    // ================= APPROVER WORKFLOW =================
+
+    IncidentResponseDto approveIncident(Integer incidentID)
+            throws ComplisutraException;
+
+    IncidentResponseDto rejectByApprover(Integer incidentID)
+            throws ComplisutraException;
 }

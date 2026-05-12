@@ -26,6 +26,7 @@ public class EmailEvents {
     public static final String BREACH_APPROVED = "BREACH APPROVED";
     public static final String INCIDENT_VALIDATED = "INCIDENT VALIDATED";
     public static final String INCIDENT_APPROVED = "INCIDENT APPROVED";
+    public static final String INCIDENT_CREATED = "INCIDENT CREATED";
     public static final String KRI_ACCEPTED = "KRI ACCEPTED";
     public static final String KRI_APPROVED = "KRI APPROVED";
 }
