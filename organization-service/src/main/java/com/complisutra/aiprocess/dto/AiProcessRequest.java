@@ -1,25 +1,15 @@
 package com.complisutra.aiprocess.dto;
 
-import lombok.*;
-import java.util.List;
+import lombok.Getter;
+import lombok.Setter;
 
 @Getter
 @Setter
 public class AiProcessRequest {
 
-    private Integer processId;
-    private Integer subProcessId;
+    // Entire payload coming from AI/Frontend
+    private Object data;
 
-    private List<Integer> riskIds;
-    private List<Integer> controlIds;
-    private List<Integer> productIds;
-
-    // 🔥 NEW: AI generated raw data (important)
-    private String aiPayloadJson;
-
-    // 🔥 OPTIONAL: extracted text from PDF
-    private String extractedText;
-
-    // 🔥 OPTIONAL: AI confidence score
-    private Double confidenceScore;
+    // success / failure status
+    private String status;
 }

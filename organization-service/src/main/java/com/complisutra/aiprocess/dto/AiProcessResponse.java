@@ -1,13 +1,19 @@
 package com.complisutra.aiprocess.dto;
 
-import lombok.*;
+import lombok.Getter;
+import lombok.Setter;
 
 @Getter
 @Setter
 public class AiProcessResponse {
 
     private Long id;
+
     private String status;
-    private Integer processId;
-    private Integer subProcessId;
+
+    // Business process ID
+    private String processId;
+
+    // Business subprocess ID
+    private String subProcessId;
 }
