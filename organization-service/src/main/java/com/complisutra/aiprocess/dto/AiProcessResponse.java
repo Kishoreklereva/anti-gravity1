@@ -3,6 +3,8 @@ package com.complisutra.aiprocess.dto;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.util.List;
+
 @Getter
 @Setter
 public class AiProcessResponse {
@@ -11,9 +13,14 @@ public class AiProcessResponse {
 
     private String status;
 
-    // Business process ID
     private String processId;
 
-    // Business subprocess ID
     private String subProcessId;
+
+    private String departmentId;
+
+    private String productId;
+
+    // NEW: multiple risks
+    private List<String> riskIds;
 }

@@ -4,10 +4,12 @@ import com.complisutra.aiprocess.dto.AiProcessRequest;
 import com.complisutra.aiprocess.dto.AiProcessResponse;
 import com.complisutra.aiprocess.entity.AiProcessSubmission;
 import com.complisutra.aiprocess.repository.AiProcessSubmissionRepository;
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -31,31 +33,26 @@ public class AiProcessService {
         try {
 
             AiProcessSubmission entity = new AiProcessSubmission();
-
             entity.setStatus("DRAFT");
 
-            // Store full request as JSON
+            // Store full payload
             String payload = objectMapper.writeValueAsString(request);
             entity.setAiPayloadJson(payload);
 
-            // Convert request to JSON tree
             JsonNode root = objectMapper.valueToTree(request);
             JsonNode dataNode = root.path("data");
 
-            // -----------------------------
-            // 1. PROCESS ID (common)
-            // -----------------------------
+            // PROCESS ID
             String processId = dataNode.path("process_id").asText(null);
 
-            // -----------------------------
-            // 2. SUB PROCESS ID (fallback logic)
-            // -----------------------------
+            // SUB PROCESS ID
             String subProcessId = dataNode.path("sub_process_id").asText(null);
 
-            // If simple format not present → check AI nested format
+            JsonNode extractedDetails = dataNode.path("extracted_details");
+
+            // fallback sub process
             if (subProcessId == null) {
 
-                JsonNode extractedDetails = dataNode.path("extracted_details");
                 JsonNode subProcesses = extractedDetails.path("sub_processes");
 
                 if (subProcesses.isArray() && subProcesses.size() > 0) {
@@ -67,38 +64,60 @@ public class AiProcessService {
                 }
             }
 
-            // Set values
+            // DEPARTMENT + PRODUCT
+            String departmentId = extractedDetails.path("department_id").asText(null);
+            String productId = extractedDetails.path("product_id").asText(null);
+
+            // RISK IDS (MULTIPLE)
+            List<String> riskIdsList = new ArrayList<>();
+
+            JsonNode risksNode = dataNode.path("risks");
+
+            if (risksNode.isArray()) {
+
+                for (JsonNode risk : risksNode) {
+
+                    String riskId = risk.path("risk_id").asText(null);
+
+                    if (riskId != null) {
+                        riskIdsList.add(riskId);
+                    }
+                }
+            }
+
+            String riskIdsJson = objectMapper.writeValueAsString(riskIdsList);
+
             entity.setProcessId(processId);
             entity.setSubProcessId(subProcessId);
+            entity.setDepartmentId(departmentId);
+            entity.setProductId(productId);
+            entity.setRiskIds(riskIdsJson);
 
             AiProcessSubmission saved = repository.save(entity);
 
             return buildResponse(saved);
 
         } catch (Exception e) {
-
             throw new RuntimeException("Failed to store AI payload", e);
         }
     }
 
-    // SUBMIT → VALIDATED
+    // SUBMIT
     public AiProcessResponse submit(Long id) {
 
         AiProcessSubmission entity = repository.findById(id)
-                .orElseThrow(() -> new RuntimeException(
-                        "AI submission not found with id: " + id));
+                .orElseThrow(() -> new RuntimeException("Not found"));
 
         entity.setStatus("VALIDATED");
 
         return buildResponse(repository.save(entity));
     }
 
-    // REJECT → REJECTED
+    // REJECT
     public AiProcessResponse reject(Long id) {
 
         AiProcessSubmission entity = repository.findById(id)
-                .orElseThrow(() -> new RuntimeException(
-                        "AI submission not found with id: " + id));
+                .orElseThrow(() -> new RuntimeException("Not found"));
 
         entity.setStatus("REJECTED");
 
@@ -123,6 +142,20 @@ public class AiProcessService {
         response.setStatus(saved.getStatus());
         response.setProcessId(saved.getProcessId());
         response.setSubProcessId(saved.getSubProcessId());
+        response.setDepartmentId(saved.getDepartmentId());
+        response.setProductId(saved.getProductId());
+
+        try {
+            List<String> riskIds = objectMapper.readValue(
+                    saved.getRiskIds(),
+                    new TypeReference<List<String>>() {
+                    });
+
+            response.setRiskIds(riskIds);
+
+        } catch (Exception e) {
+            response.setRiskIds(new ArrayList<>());
+        }
 
         return response;
     }

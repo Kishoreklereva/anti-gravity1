@@ -17,21 +17,29 @@ public class AiProcessSubmission {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    // Business process ID from AI/frontend
     @Column(name = "process_id")
     private String processId;
 
-    // Business subprocess ID from AI/frontend
     @Column(name = "sub_process_id")
     private String subProcessId;
+
+    @Column(name = "department_id")
+    private String departmentId;
+
+    @Column(name = "product_id")
+    private String productId;
 
     @Column(name = "status", nullable = false)
     private String status;
 
-    // Full AI payload JSON
     @Lob
     @Column(name = "ai_payload_json", columnDefinition = "LONGTEXT")
     private String aiPayloadJson;
+
+    // NEW: store multiple risks as JSON string
+    @Lob
+    @Column(name = "risk_ids", columnDefinition = "LONGTEXT")
+    private String riskIds;
 
     private Long createdBy;
 
@@ -41,14 +49,12 @@ public class AiProcessSubmission {
 
     @PrePersist
     public void onCreate() {
-
         this.createdAt = LocalDateTime.now();
         this.updatedAt = LocalDateTime.now();
     }
 
     @PreUpdate
     public void onUpdate() {
-
         this.updatedAt = LocalDateTime.now();
     }
 }
